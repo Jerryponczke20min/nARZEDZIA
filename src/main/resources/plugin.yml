@@ -2,7 +2,7 @@ name: Narzedzia
 version: 1.0.0
 main: pl.narzedzia.Narzedzia
 api-version: '1.21'
-softdepend: [Rangi, Essentials]
+softdepend: [Rangi, Essentials, BosyRynek]
 commands:
   home: {description: Teleport do domu}
   sethome: {description: Ustawia dom}

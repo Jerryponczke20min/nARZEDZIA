@@ -50,6 +50,7 @@ public final class Narzedzia extends JavaPlugin implements Listener {
 
     private final Map<UUID, BukkitTask> teleporty = new HashMap<>();
     private static final int MAX_HOMOW = 11;
+    private static final int MAX_OFERT = 27; // tyle przyjmuje BosyRynek
 
     private final Set<UUID> latajacy = new HashSet<>(); // komu włączyliśmy latanie
     private final Map<UUID, Location[]> rogi = new HashMap<>();
@@ -110,7 +111,7 @@ public final class Narzedzia extends JavaPlugin implements Listener {
     }
 
     private int liczba(Player p, String co) {
-        try { return Math.min(MAX_HOMOW, Integer.parseInt(limit(p, co))); }
+        try { return Math.min(co.equals("homy") ? MAX_HOMOW : MAX_OFERT, Integer.parseInt(limit(p, co))); }
         catch (NumberFormatException e) { return 0; }
     }
 
@@ -141,6 +142,7 @@ public final class Narzedzia extends JavaPlugin implements Listener {
         Set<String> out = new HashSet<>(getConfig().getStringList("komendy-wszyscy"));
         out.addAll(getConfig().getStringList("komendy-rang." + ranga(p)));
         out.addAll(MOJE); // własne komendy same sprawdzają rangę
+        out.addAll(List.of("rynek", "wystaw", "shop")); // BosyRynek
         return out;
     }
 
@@ -155,6 +157,25 @@ public final class Narzedzia extends JavaPlugin implements Listener {
         if (!dozwolone(p).contains(nazwa)) {
             e.setCancelled(true);
             msg(p, "Nie masz dostępu do tej komendy.", NamedTextColor.RED);
+        }
+    }
+
+    /** Limit ofert na rynku zależny od rangi: liczymy oferty zapisane przez BosyRynek. */
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onWystaw(PlayerCommandPreprocessEvent e) {
+        String nazwa = e.getMessage().substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        if (!nazwa.equals("wystaw") && !nazwa.equals("bosyrynek:wystaw")) return;
+        Plugin rynek = Bukkit.getPluginManager().getPlugin("BosyRynek");
+        if (rynek == null) return;
+        Player p = e.getPlayer();
+        ConfigurationSection oferty = YamlConfiguration.loadConfiguration(new File(rynek.getDataFolder(), "rynek.yml"))
+                .getConfigurationSection("oferty");
+        long moje = oferty == null ? 0 : oferty.getKeys(false).stream()
+                .filter(id -> p.getUniqueId().toString().equals(oferty.getString(id + ".seller"))).count();
+        int max = liczba(p, "rynek");
+        if (moje >= max) {
+            e.setCancelled(true);
+            msg(p, "Twoja ranga może mieć " + max + " ofert na rynku (masz " + moje + ").", NamedTextColor.RED);
         }
     }
 
@@ -194,10 +215,10 @@ public final class Narzedzia extends JavaPlugin implements Listener {
             msg(s, a[0] + ": fly = " + v, NamedTextColor.GREEN);
             return;
         }
-        boolean liczbowe = co.equals("homy");
+        boolean liczbowe = co.equals("homy") || co.equals("rynek");
         boolean naprawa = co.equals("repair") || co.equals("repairall");
-        if (!(liczbowe && v.matches("\\d{1,2}") && Integer.parseInt(v) <= MAX_HOMOW) && !(naprawa && (v.equals("nie") || czas(v) >= 0))) {
-            msg(s, "/ustawrange <ranga> homy <0-11> albo fly <tak|nie>", NamedTextColor.RED);
+        if (!(liczbowe && v.matches("\\d{1,2}") && Integer.parseInt(v) <= (co.equals("homy") ? MAX_HOMOW : MAX_OFERT)) && !(naprawa && (v.equals("nie") || czas(v) >= 0))) {
+            msg(s, "/ustawrange <ranga> homy <0-11> | rynek <0-27> | fly <tak|nie>", NamedTextColor.RED);
             msg(s, "/ustawrange <ranga> repair|repairall <nie|0|30s|10m|1h|1d>", NamedTextColor.RED);
             return;
         }
