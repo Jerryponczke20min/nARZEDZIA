@@ -192,6 +192,7 @@ public final class Narzedzia extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
         if (cmd.getName().equals("ustawrange")) { ustaw(s, a); return true; }
+        if (cmd.getName().equals("dozwol") || cmd.getName().equals("zablokuj")) { dostep(s, cmd.getName().equals("dozwol"), a); return true; }
         if (cmd.getName().equals("strefaspawn")) { strefa(s, a); return true; }
         if (!(s instanceof Player p)) { msg(s, "Tylko w grze.", NamedTextColor.RED); return true; }
         switch (cmd.getName()) {
@@ -203,6 +204,46 @@ public final class Narzedzia extends JavaPlugin implements Listener {
             default -> { }
         }
         return true;
+    }
+
+    /** /dozwol i /zablokuj: bez rangi zmienia listę dla wszystkich, z rangą listę tej rangi. */
+    private void dostep(CommandSender s, boolean dodaj, String[] a) {
+        if (a.length < 1 || a.length > 2) {
+            msg(s, "Użycie: /" + (dodaj ? "dozwol" : "zablokuj") + " <komenda> <ranga|all>", NamedTextColor.RED);
+            return;
+        }
+        String komenda = a[0].toLowerCase(Locale.ROOT).replaceFirst("^/", "");
+        if (!komenda.matches("[\\p{L}\\p{N}_-]{1,32}") || (a.length == 2 && !a[1].matches("[a-z]{2,20}"))) {
+            msg(s, "Zła nazwa komendy lub rangi.", NamedTextColor.RED);
+            return;
+        }
+        boolean wszyscy = a.length == 1 || a[1].equalsIgnoreCase("all");
+        String sciezka = wszyscy ? "komendy-wszyscy" : "komendy-rang." + a[1];
+        // "zablokuj ... all" zabiera komendę także z list poszczególnych rang
+        ConfigurationSection rangi = getConfig().getConfigurationSection("komendy-rang");
+        if (!dodaj && wszyscy && rangi != null)
+            for (String r : rangi.getKeys(false)) {
+                List<String> l = new ArrayList<>(rangi.getStringList(r));
+                if (l.remove(komenda)) rangi.set(r, l);
+            }
+        List<String> lista = new ArrayList<>(getConfig().getStringList(sciezka));
+        lista.remove(komenda);
+        if (dodaj) lista.add(komenda);
+        getConfig().set(sciezka, lista);
+        saveConfig();
+        Bukkit.getOnlinePlayers().forEach(Player::updateCommands); // odświeża podpowiedzi
+        msg(s, (dodaj ? "Dozwolono /" : "Zablokowano /") + komenda + (wszyscy ? " dla wszystkich" : " dla rangi " + a[1]),
+                NamedTextColor.GREEN);
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender s, Command cmd, String alias, String[] a) {
+        boolean dostep = cmd.getName().equals("dozwol") || cmd.getName().equals("zablokuj");
+        if (!dostep || a.length != 2) return null;
+        return java.util.stream.Stream.of("all", "gracz", "vip", "svip", "mvip", "kvip", "vsvip", "lgvip", "media", "mediaplus",
+                        "tworca", "ziom", "mikolaj", "pomocnik", "czatmod", "mlodszymod", "mod", "technik", "mlodszyadmin",
+                        "admin", "glownyadmin", "wspolwlasciciel", "wlasciciel")
+                .filter(r -> r.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
     }
 
     private void ustaw(CommandSender s, String[] a) {

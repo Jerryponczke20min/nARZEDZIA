@@ -11,6 +11,8 @@ commands:
   repairall: {description: Naprawia cały ekwipunek}
   fly: {description: Latanie na spawnie}
   strefaspawn: {description: Zaznacza strefę spawn, permission: narzedzia.admin}
+  dozwol: {description: Pozwala graczom na komendę, permission: narzedzia.admin}
+  zablokuj: {description: Zabiera dostęp do komendy, permission: narzedzia.admin}
   ustawrange: {description: Limity rang, permission: narzedzia.admin}
 permissions:
   narzedzia.admin:
