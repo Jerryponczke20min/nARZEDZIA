@@ -1,0 +1,17 @@
+name: Narzedzia
+version: 1.0.0
+main: pl.narzedzia.Narzedzia
+api-version: '1.21'
+softdepend: [Rangi, Essentials]
+commands:
+  home: {description: Teleport do domu}
+  sethome: {description: Ustawia dom}
+  delhome: {description: Usuwa dom}
+  repair: {description: Naprawia item w ręce}
+  repairall: {description: Naprawia cały ekwipunek}
+  fly: {description: Latanie na spawnie}
+  strefaspawn: {description: Zaznacza strefę spawn, permission: narzedzia.admin}
+  ustawrange: {description: Limity rang, permission: narzedzia.admin}
+permissions:
+  narzedzia.admin:
+    default: op

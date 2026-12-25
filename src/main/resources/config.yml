@@ -1,0 +1,30 @@
+# Operatorzy (op) mogą wszystko. Pozostali tylko komendy z listy.
+# Nigdy nie dawaj op zwykłym graczom.
+# ile sekund trwa teleport do domu
+home-czekanie: 5
+
+komendy-wszyscy: [login, l, register, reg, home, sethome, delhome, repair, repairall, rynek,
+  kit, kits, forsa, vpln, czek, kosz, otchlan, "otchłań", kosmetyki, kostiumy, pety, ec, enderchest,
+  msg, tell, w, r, spawn]
+
+# Dodatkowe komendy dla rang (plugin od banów i tak musi dać uprawnienie)
+komendy-rang:
+  wlasciciel: [ban, unban, pardon, kick, mute, unmute, tempban]
+  wspolwlasciciel: [ban, unban, pardon, kick, mute, unmute, tempban]
+  glownyadmin: [ban, unban, pardon, kick, mute, unmute, tempban]
+  admin: [ban, unban, pardon, kick, mute, unmute, tempban]
+  mlodszyadmin: [ban, kick, mute, unmute, tempban]
+  mod: [kick, mute, unmute, tempban]
+  mlodszymod: [kick, mute, unmute]
+  czatmod: [mute, unmute]
+  pomocnik: [kick]
+
+# fly: "tak" albo "nie" (tylko na spawnie).
+# homy: liczba (max 11). repair i repairall: "nie" albo co ile (0, 30s, 10m, 1h, 1d).
+# Ranga bez wpisu ma to samo co gracz.
+limity:
+  gracz:  {homy: 1, repair: "nie", repairall: "nie", fly: "nie"}
+  vip:    {homy: 3, repair: "1h",  repairall: "nie", fly: "nie"}
+  svip:   {homy: 5, repair: "30m", repairall: "2h", fly: "tak"}
+  mvip:   {homy: 8, repair: "10m", repairall: "1h", fly: "tak"}
+  wlasciciel: {homy: 11, repair: "0", repairall: "0", fly: "tak"}
